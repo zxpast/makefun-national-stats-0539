@@ -1,0 +1,125 @@
+/* NusaStats — gaya situs. Satu berkas, tanpa font atau gambar luar: semua sistem dan SVG. */
+
+:root {
+  --paper: #f7f5ef;
+  --card: #fffdf8;
+  --ink: #14261f;
+  --muted: #5b6b66;
+  --line: #e3e0d5;
+  --teal: #0e6b5c;
+  --teal-dark: #0a4f44;
+  --amber: #d97706;
+  --amber-soft: #fdf0dc;
+  --teal-soft: #e2efe9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+a { color: var(--teal); }
+a:hover { color: var(--teal-dark); }
+
+/* Kepala situs */
+.site-head { background: var(--ink); color: #f7f5ef; }
+.head-in { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.brand { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.brand-mark { color: var(--amber); }
+.site-head nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; }
+.site-head nav a { color: #cfe3dc; text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 14.5px; }
+.site-head nav a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.site-head nav a.active { background: var(--teal); color: #fff; }
+
+/* Isi */
+main { padding: 28px 20px 40px; }
+h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.02em; margin: 6px 0 10px; }
+h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.lede { font-size: 18px; color: #2c3f37; max-width: 720px; margin: 0 0 20px; }
+.crumb { color: var(--muted); font-size: 14px; margin: 0 0 4px; }
+.source { color: var(--muted); font-size: 13.5px; margin: 8px 0 24px; }
+
+/* Hero */
+.hero { background: var(--ink); color: #f7f5ef; border-radius: 16px; padding: 30px 28px; margin-bottom: 20px; }
+.hero h1 { color: #fff; font-size: 40px; margin: 8px 0 12px; }
+.hero .lede { color: #d7e5de; }
+.hero-meta { color: #9db8ad; font-size: 14.5px; margin: 0; }
+.eyebrow { color: var(--amber); text-transform: uppercase; letter-spacing: 0.12em; font-size: 12.5px; font-weight: 700; margin: 0; }
+
+/* Kartu KPI */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 0; }
+.kpi-label { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px; }
+.kpi-value { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; color: var(--teal-dark); margin: 0 0 2px; line-height: 1.1; }
+.kpi-note { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.kpi-detail { font-size: 14px; margin: 0; color: #2c3f37; }
+.facts { list-style: none; padding: 0; margin: 0 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.facts .kpi { height: 100%; }
+
+/* Kartu umum */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
+.card > p { margin: 0 0 12px; }
+.card h2 { margin-bottom: 4px; }
+.chart-card header p { color: var(--muted); font-size: 14.5px; margin: 0 0 12px; }
+.chart svg { width: 100%; height: auto; display: block; }
+
+/* Kontrol */
+.controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; font-size: 14.5px; }
+.controls label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.controls select, .controls input[type="search"] { font: inherit; padding: 7px 10px; border: 1px solid #c9c4b4; border-radius: 8px; background: #fff; color: var(--ink); }
+.controls input[type="search"] { min-width: 220px; }
+.seg { display: inline-flex; border: 1px solid #c9c4b4; border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; border: 0; background: #fff; color: var(--ink); padding: 7px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid #c9c4b4; }
+.seg button.on { background: var(--teal); color: #fff; font-weight: 700; }
+.year-readout { color: var(--muted); }
+
+/* Kartu navigasi */
+.nav-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nav-cards a { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; background: var(--paper); }
+.nav-cards a:hover { border-color: var(--teal); background: var(--teal-soft); }
+.nav-cards strong { display: block; font-size: 16px; color: var(--ink); }
+.nav-cards span { font-size: 13.5px; color: var(--muted); }
+
+/* Tabel */
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th, .tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.tbl thead th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.tbl tbody tr:hover { background: var(--teal-soft); }
+.tbl td.hl, .tbl th.hl { background: var(--amber-soft); }
+.table-scroll { overflow-x: auto; }
+.tbl.wide { min-width: 900px; }
+.tbl.wide th:first-child { position: sticky; left: 0; background: var(--card); min-width: 190px; }
+
+/* Daftar */
+.bullets { margin: 0; padding-left: 20px; }
+.bullets li { margin-bottom: 8px; }
+
+/* Kaki situs */
+.site-foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 22px 0 34px; }
+.site-foot p { margin: 0 0 6px; }
+
+/* Telepon */
+@media (max-width: 860px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .facts { grid-template-columns: 1fr; }
+  .nav-cards { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 28px; }
+  .hero { padding: 22px 18px; }
+  .hero h1 { font-size: 30px; }
+}
+@media (max-width: 560px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .nav-cards { grid-template-columns: 1fr; }
+  .site-head nav { margin-left: 0; }
+  .controls input[type="search"] { min-width: 0; width: 100%; }
+  .tbl { font-size: 13.5px; }
+}
