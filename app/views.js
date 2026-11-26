@@ -1,13 +1,13 @@
-// HTML tiap halaman, dibangun dari data. Setiap nilai di-escape sebelum masuk ke halaman.
-// Halaman: beranda, penduduk, ekonomi, kesehatan, pendidikan, daerah (+ detail provinsi), data, tentang.
-// Rute hash: #/ #/penduduk #/ekonomi #/kesehatan #/pendidikan #/daerah #/daerah/<slug> #/data #/tentang
+// Page HTML, rendered from the data files. Every value is escaped before it reaches the page.
+// Pages: home, population, economy, health, education, regions (+ province detail), data table, about.
+// Hash routes: #/ #/penduduk #/ekonomi #/kesehatan #/pendidikan #/daerah #/daerah/<slug> #/data #/tentang
 
 import { AGE_GROUPS, CONNECTIVITY, COUNTRY, EDUCATION, FACTS_2024, GDP_GROWTH, HEALTH, INFLATION, POPULATION, POVERTY, SECTORS, SOURCES, TRADE, UNEMPLOYMENT } from './data.js';
 import { NATIONAL_POPULATION_2024, PROVINCES, density, shareOfNational } from './provinces.js';
 import { barChart, fmtDec, fmtInt, fmtPct, groupedBarChart, hbarChart, lineChart } from './charts.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const yearOf = (p) => String(p.year);
+const yearLabel = (p) => String(p.year);
 
 function kpiCard(f) {
   return `<article class="kpi"><p class="kpi-label">${esc(f.label)}</p><p class="kpi-value">${esc(f.value)}</p><p class="kpi-note">${esc(f.note)}</p><p class="kpi-detail">${esc(f.detail)}</p></article>`;
@@ -25,8 +25,14 @@ function yearOptions(selected) {
   return POPULATION.map((p) => `<option value="${p.year}"${p.year === selected ? ' selected' : ''}>${p.year}</option>`).join('');
 }
 
+// Year picker plus the bar/line switch shared by the population charts on the home and population
+// pages; callers pass any extra controls (for example the year readout) to be placed after the switch.
+function yearChartControls(state, year, extraHtml = '') {
+  return `<div class="controls"><label>Tahun <select id="year-select" aria-label="Pilih tahun">${yearOptions(year)}</select></label><span class="seg" role="group" aria-label="Jenis grafik"><button type="button" data-chart="batang" class="${state.chartKind === 'batang' ? 'on' : ''}">Batang</button><button type="button" data-chart="garis" class="${state.chartKind === 'garis' ? 'on' : ''}">Garis</button></span>${extraHtml}</div>`;
+}
+
 function popPoints() {
-  return POPULATION.map((p) => ({ label: yearOf(p), value: p.value }));
+  return POPULATION.map((p) => ({ label: yearLabel(p), value: p.value }));
 }
 
 function navCards() {
@@ -46,8 +52,8 @@ export function homeView(state) {
   const pop = POPULATION.find((p) => p.year === year);
   const gdp = GDP_GROWTH.find((p) => p.year === year);
   const chart = state.chartKind === 'garis'
-    ? lineChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearOf(pop), format: (v) => `${fmtDec(v)} jt` })
-    : barChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearOf(pop), format: (v) => `${fmtDec(v)} jt` });
+    ? lineChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearLabel(pop), format: (v) => `${fmtDec(v)} jt` })
+    : barChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearLabel(pop), format: (v) => `${fmtDec(v)} jt` });
   const top5 = [...PROVINCES].slice(0, 5);
   return `<section class="hero"><p class="eyebrow">Statistik nasional · Indonesia</p>
 <h1>Indonesia dalam angka</h1>
@@ -56,10 +62,10 @@ export function homeView(state) {
 <section class="kpi-grid">${FACTS_2024.map(kpiCard).join('')}</section>
 ${chartCard('Penduduk 2015–2024', 'Juta jiwa, pertengahan tahun (BPS). Pilih tahun untuk menyorot batangnya; angka kartu di bawah ikut berubah.',
   chart,
-  `<div class="controls"><label>Tahun <select id="year-select" aria-label="Pilih tahun">${yearOptions(year)}</select></label><span class="seg" role="group" aria-label="Jenis grafik"><button type="button" data-chart="batang" class="${state.chartKind === 'batang' ? 'on' : ''}">Batang</button><button type="button" data-chart="garis" class="${state.chartKind === 'garis' ? 'on' : ''}">Garis</button></span><span class="year-readout">Tahun ${year}: penduduk ${fmtDec(pop.value)} juta jiwa · PDB tumbuh ${fmtDec(gdp.value)}%</span></div>`)}
+  yearChartControls(state, year, `<span class="year-readout">Tahun ${year}: penduduk ${fmtDec(pop.value)} juta jiwa · PDB tumbuh ${fmtDec(gdp.value)}%</span>`))}
 ${sourceLine('BPS, Statistik Indonesia 2024 dan publikasi Sensus Penduduk 2020.')}
 ${chartCard('Pertumbuhan ekonomi 2015–2024', 'Pertumbuhan PDB riil, % per tahun (BPS). Kontraksi 2020 adalah dampak pandemi COVID-19.',
-  barChart(GDP_GROWTH.map((p) => ({ label: yearOf(p), value: p.value })), { title: 'Pertumbuhan PDB 2015–2024', format: (v) => `${fmtDec(v)}%` }))}
+  barChart(GDP_GROWTH.map((p) => ({ label: yearLabel(p), value: p.value })), { title: 'Pertumbuhan PDB 2015–2024', format: (v) => `${fmtDec(v)}%` }))}
 ${sourceLine('BPS, Berita Resmi Statistik, Februari 2025.')}
 <section class="card"><h2>Provinsi berpenduduk terbanyak</h2><p>Lima provinsi teratas menampung lebih dari separuh penduduk Indonesia.</p>
 <table class="tbl"><thead><tr><th>Provinsi</th><th>Penduduk</th><th>Pangsa nasional</th><th></th></tr></thead><tbody>
@@ -74,8 +80,8 @@ export function populationView(state) {
   const prev = POPULATION.find((p) => p.year === year - 1);
   const growth = prev ? ((pop.value - prev.value) / prev.value) * 100 : 0;
   const chart = state.chartKind === 'garis'
-    ? lineChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearOf(pop), format: (v) => `${fmtDec(v)} jt` })
-    : barChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearOf(pop), format: (v) => `${fmtDec(v)} jt` });
+    ? lineChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearLabel(pop), format: (v) => `${fmtDec(v)} jt` })
+    : barChart(popPoints(), { title: 'Penduduk Indonesia 2015–2024', highlightYear: yearLabel(pop), format: (v) => `${fmtDec(v)} jt` });
   return `<p class="crumb"><a href="#/">Beranda</a> / Penduduk</p>
 <h1>Penduduk</h1><p class="lede">Indonesia adalah negara berpenduduk terbesar keempat di dunia. Penduduk tumbuh sekitar 1% per tahun dan terkonsentrasi di Pulau Jawa.</p>
 <section class="kpi-grid">
@@ -86,7 +92,7 @@ export function populationView(state) {
 </section>
 ${chartCard('Penduduk 2015–2024', 'Juta jiwa, pertengahan tahun (BPS).',
   chart,
-  `<div class="controls"><label>Tahun <select id="year-select" aria-label="Pilih tahun">${yearOptions(year)}</select></label><span class="seg" role="group" aria-label="Jenis grafik"><button type="button" data-chart="batang" class="${state.chartKind === 'batang' ? 'on' : ''}">Batang</button><button type="button" data-chart="garis" class="${state.chartKind === 'garis' ? 'on' : ''}">Garis</button></span></div>`)}
+  yearChartControls(state, year))}
 ${chartCard('Struktur umur 2024', 'Pangsa penduduk menurut kelompok umur (BPS, perkiraan).',
   hbarChart(AGE_GROUPS.map((g) => ({ label: g.group, value: g.share })), { title: 'Struktur umur 2024', format: (v) => fmtPct(v, 1) }))}
 ${sourceLine('BPS, Sensus Penduduk 2020 dan Proyeksi Penduduk 2020–2050.')}
@@ -103,13 +109,13 @@ export function economyView() {
 <article class="kpi"><p class="kpi-label">Inflasi 2024</p><p class="kpi-value">1,57%</p><p class="kpi-note">BPS, 2024</p><p class="kpi-detail">Terendah dalam satu dekade; sasaran Bank Indonesia 2,5% ±1%.</p></article>
 </section>
 ${chartCard('Pertumbuhan PDB 2015–2024', 'PDB riil, % per tahun (BPS).',
-  barChart(GDP_GROWTH.map((p) => ({ label: yearOf(p), value: p.value })), { title: 'Pertumbuhan PDB', format: (v) => `${fmtDec(v)}%` }))}
+  barChart(GDP_GROWTH.map((p) => ({ label: yearLabel(p), value: p.value })), { title: 'Pertumbuhan PDB', format: (v) => `${fmtDec(v)}%` }))}
 ${chartCard('PDB menurut lapangan usaha, 2024', 'Pangsa terhadap PDB, % (BPS, dibulatkan).',
   hbarChart(SECTORS.map((s) => ({ label: s.name, value: s.share })), { title: 'Pangsa PDB menurut sektor', format: (v) => fmtPct(v, 1) }))}
 ${chartCard('Ekspor dan impor 2015–2024', 'Miliar dolar AS (BPS). Indonesia surplus dagang setiap tahun sejak 2020.',
-  groupedBarChart(TRADE.map((t) => ({ label: yearOf(t), a: t.exports, b: t.imports })), { title: 'Ekspor dan impor', labelA: 'Ekspor', labelB: 'Impor', format: (v) => fmtInt(v) }))}
+  groupedBarChart(TRADE.map((t) => ({ label: yearLabel(t), a: t.exports, b: t.imports })), { title: 'Ekspor dan impor', labelA: 'Ekspor', labelB: 'Impor', format: (v) => fmtInt(v) }))}
 ${chartCard('Inflasi 2015–2024', 'Inflasi tahun kalender, % (BPS). Lonjakan 2022 mengikuti kenaikan harga BBM bersubsidi.',
-  lineChart(INFLATION.map((p) => ({ label: yearOf(p), value: p.value })), { title: 'Inflasi', format: (v) => `${fmtDec(v)}%` }))}
+  lineChart(INFLATION.map((p) => ({ label: yearLabel(p), value: p.value })), { title: 'Inflasi', format: (v) => `${fmtDec(v)}%` }))}
 ${sourceLine('BPS, Berita Resmi Statistik (PDB, perdagangan, inflasi), 2015–2025.')}
 <p><a href="#/data">Lihat tabel data ekonomi 2015–2024 →</a></p>`;
 }
@@ -123,7 +129,7 @@ export function healthView() {
 <h1>Kesehatan</h1><p class="lede">Harapan hidup naik, stunting turun, dan hampir seluruh penduduk kini terdaftar dalam jaminan kesehatan nasional.</p>
 ${factList(HEALTH)}
 ${chartCard('Kemiskinan 2015–2024', 'Penduduk miskin, % (BPS, Maret). Kemiskinan turun hampir setiap tahun, kecuali saat pandemi.',
-  lineChart(POVERTY.map((p) => ({ label: yearOf(p), value: p.value })), { title: 'Kemiskinan', format: (v) => `${fmtDec(v)}%` }))}
+  lineChart(POVERTY.map((p) => ({ label: yearLabel(p), value: p.value })), { title: 'Kemiskinan', format: (v) => `${fmtDec(v)}%` }))}
 ${sourceLine('BPS; Kementerian Kesehatan (SSGI); BPJS Kesehatan.')}
 <p><a href="#/pendidikan">Lanjut ke pendidikan →</a></p>`;
 }
@@ -133,7 +139,7 @@ export function educationView() {
 <h1>Pendidikan</h1><p class="lede">Hampir semua anak usia sekolah dasar bersekolah; tantangan berikutnya adalah mutu dan akses pendidikan tinggi di luar Jawa.</p>
 ${factList(EDUCATION)}
 ${chartCard('Pengangguran terbuka 2015–2024', 'Tingkat pengangguran terbuka, % (BPS, Februari). Pendidikan vokasi dan lapangan kerja formal menjadi penentunya.',
-  lineChart(UNEMPLOYMENT.map((p) => ({ label: yearOf(p), value: p.value })), { title: 'Pengangguran terbuka', format: (v) => `${fmtDec(v)}%` }))}
+  lineChart(UNEMPLOYMENT.map((p) => ({ label: yearLabel(p), value: p.value })), { title: 'Pengangguran terbuka', format: (v) => `${fmtDec(v)}%` }))}
 ${sourceLine('BPS; Kemendikbudristek.')}
 <section class="card"><h2>Konektivitas dan energi</h2><p>Infrastruktur yang menopang belajar dan bekerja dari mana saja.</p>${factList(CONNECTIVITY)}</section>
 <p><a href="#/data">Lihat tabel data lengkap →</a></p>`;
